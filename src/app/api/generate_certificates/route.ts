@@ -440,8 +440,10 @@ export async function POST(req: Request) {
     const { adminId, adminPass, startDate, endDate, courseFilter, mode, studentQuery, sendEmail, certificateType = "internship", customIssueDate } = body;
 
     // 1. Authenticate
-    const expectedId = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
-    const expectedPass = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+    const expectedId1 = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+    const expectedPass1 = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+    const expectedId2 = (process.env.CERTIVA_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+    const expectedPass2 = (process.env.CERTIVA_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
 
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
@@ -449,7 +451,10 @@ export async function POST(req: Request) {
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
     };
 
-    if (!expectedId || !expectedPass || adminId !== expectedId || adminPass !== expectedPass) {
+    const isValidUser1 = expectedId1 && expectedPass1 && adminId === expectedId1 && adminPass === expectedPass1;
+    const isValidUser2 = expectedId2 && expectedPass2 && adminId === expectedId2 && adminPass === expectedPass2;
+
+    if (!isValidUser1 && !isValidUser2) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401, headers: corsHeaders });
     }
 
@@ -734,8 +739,10 @@ export async function GET(req: Request) {
   const adminPass = url.searchParams.get("adminPass");
 
   // Authenticate GET requests
-  const expectedId = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
-  const expectedPass = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+  const expectedId1 = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+  const expectedPass1 = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+  const expectedId2 = (process.env.CERTIVA_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+  const expectedPass2 = (process.env.CERTIVA_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
 
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -743,7 +750,10 @@ export async function GET(req: Request) {
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
   };
 
-  if (!expectedId || !expectedPass || adminId !== expectedId || adminPass !== expectedPass) {
+  const isValidUser1 = expectedId1 && expectedPass1 && adminId === expectedId1 && adminPass === expectedPass1;
+  const isValidUser2 = expectedId2 && expectedPass2 && adminId === expectedId2 && adminPass === expectedPass2;
+
+  if (!isValidUser1 && !isValidUser2) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401, headers: corsHeaders });
   }
 
