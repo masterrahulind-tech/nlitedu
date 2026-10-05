@@ -443,12 +443,18 @@ export async function POST(req: Request) {
     const expectedId = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
     const expectedPass = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
 
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    };
+
     if (!expectedId || !expectedPass || adminId !== expectedId || adminPass !== expectedPass) {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized." }, { status: 401, headers: corsHeaders });
     }
 
     if (!startDate || !endDate) {
-      return NextResponse.json({ error: "Missing start/end date." }, { status: 400 });
+      return NextResponse.json({ error: "Missing start/end date." }, { status: 400, headers: corsHeaders });
     }
 
     // 2. Fetch enrollments from database
@@ -710,12 +716,12 @@ export async function POST(req: Request) {
       message,
       totalStudents: students.length,
       results,
-    });
+    }, { headers: corsHeaders });
   } catch (error: any) {
     console.error("Certificate generation error:", error);
     return NextResponse.json(
       { error: `Server error: ${error.message}` },
-      { status: 500 }
+      { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }
     );
   }
 }
@@ -731,8 +737,14 @@ export async function GET(req: Request) {
   const expectedId = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
   const expectedPass = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
 
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+
   if (!expectedId || !expectedPass || adminId !== expectedId || adminPass !== expectedPass) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401, headers: corsHeaders });
   }
 
   const action = url.searchParams.get("action");
@@ -750,7 +762,7 @@ export async function GET(req: Request) {
     }
 
     const uniqueCourses = [...new Set((data || []).map((d: any) => d.course_title).filter(Boolean))];
-    return NextResponse.json({ courses: uniqueCourses });
+    return NextResponse.json({ courses: uniqueCourses }, { headers: corsHeaders });
   }
 
   if (action === "certificates") {
@@ -765,7 +777,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: `Failed to fetch certificates: ${error.message}` }, { status: 500 });
     }
 
-    return NextResponse.json({ certificates: data || [] });
+    return NextResponse.json({ certificates: data || [] }, { headers: corsHeaders });
   }
 
   if (action === "enrollments") {
@@ -787,8 +799,19 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: `Failed to fetch enrollments: ${error.message}` }, { status: 500 });
     }
 
-    return NextResponse.json({ enrollments: data || [] });
+    return NextResponse.json({ enrollments: data || [] }, { headers: corsHeaders });
   }
 
-  return NextResponse.json({ error: "Invalid action parameter" }, { status: 400 });
+  return NextResponse.json({ error: "Invalid action parameter" }, { status: 400, headers: corsHeaders });
+}
+
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 200,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    },
+  });
 }
