@@ -90,7 +90,9 @@ const CertificateInfo = () => {
           </p>
 
           <Link
-            href="/verify"
+            href="https://certiva.careercue.in/verify"
+            target="_blank"
+            rel="noopener noreferrer"
             className="bg-primary hover:bg-primary-dark inline-block rounded-lg px-8 py-4 text-lg font-semibold text-white shadow-md transition dark:bg-blue-600 dark:hover:bg-blue-700"
           >
             Verify Certificate

@@ -24,22 +24,13 @@ const teamMembers = [
   },
 
   {
-    name: "Sourav Raj",
-    role: "Co.Founder OF NLIT",
-    image: "/company/sourav-raj.jpg",
-    description: "(Marketing Specialist)",
-    bio: `Sourav Raj has played a key role in building the brand and presence of NLIT. His strategic approach to marketing helps expand NLIT’s reach, making it a household name in the education sector.`,
-    expertise: "Digital Marketing, Brand Management, Content Strategy",
-  },
-
-  {
-    name: "Mr. Ravi Kant",
-    role: "Director of WITS Education",
-    image: "/company/Picture1.png",
-    description: "(Master of Computer Application)",
-    bio: `Dedicated Mechanical Engineer with hands-on experience in AutoCAD, Revit, SolidWorks, and STAAD.Pro. Skilled in 2D/3D modeling, structural analysis, and product design. Passionate about research and development, with a strong focus on innovation, precision, and efficient engineering solutions.`,
+    name: "Miss Aashika Raj",
+    role: "Communication & Outreach Executive ",
+    image: "/company/Miss Aashika Raj.png",
+    description: "(Bachelor of Arts in English Honours)",
+    bio: `A passionate professional with a strong foundation in English communication, content development, and interpersonal skills. Dedicated to effective communication and creating a positive learning environment.`,
     expertise:
-      "AutoCAD, Revit, SolidWorks, StaadPro, Mechanical Engineering, Research & Development",
+      "English Communication, Content Writing, Public Speaking, Creative Writing, Student Coordination",
   },
 
   {

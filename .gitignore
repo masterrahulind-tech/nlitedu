@@ -39,3 +39,5 @@ fetch_openapi.js
 passwords.txt
 bfg.jar
 *.bfg-report
+script.js
+/scratch
