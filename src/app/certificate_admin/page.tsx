@@ -34,6 +34,7 @@ export default function CertificateAdminPage() {
 
   const [generationMode, setGenerationMode] = useState<"bulk" | "individual">("bulk");
   const [certificateType, setCertificateType] = useState<"internship" | "workshop">("internship");
+  const [internshipDuration, setInternshipDuration] = useState<"4weeks" | "2weeks">("4weeks");
   const [studentQuery, setStudentQuery] = useState("");
   const [sendEmail, setSendEmail] = useState(true);
 
@@ -225,6 +226,7 @@ export default function CertificateAdminPage() {
             studentQuery: queriesToProcess[i],
             sendEmail,
             certificateType,
+            internshipDuration,
             customIssueDate,
           }),
         });
@@ -280,7 +282,20 @@ export default function CertificateAdminPage() {
     
     // Default older certificates without a type to "internship"
     const cType = c.certificate_type || "internship";
-    const matchesType = historyTypeFilter === "all" || cType === historyTypeFilter;
+    let matchesType = true;
+    if (historyTypeFilter === "all") {
+      matchesType = true;
+    } else if (historyTypeFilter === "internship") {
+      matchesType = cType.startsWith("internship");
+    } else if (historyTypeFilter === "internship_4week") {
+      matchesType = cType === "internship" || cType === "internship_4week";
+    } else if (historyTypeFilter === "internship_2week") {
+      matchesType = cType === "internship_2week";
+    } else if (historyTypeFilter === "workshop") {
+      matchesType = cType === "workshop";
+    } else {
+      matchesType = cType === historyTypeFilter;
+    }
     
     return matchesSearch && matchesType;
   });
@@ -372,6 +387,44 @@ export default function CertificateAdminPage() {
                         🛠 Workshop Certificate
                       </button>
                     </div>
+
+                    {/* Internship Duration Option */}
+                    {certificateType === "internship" && (
+                      <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            Internship Duration Template
+                          </label>
+                          <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Choose 4-Week or 2-Week Template</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <button
+                            type="button"
+                            onClick={() => setInternshipDuration("4weeks")}
+                            className={`py-3 px-4 rounded-xl border text-center font-semibold transition-all flex flex-col items-center justify-center gap-1 ${
+                              internshipDuration === "4weeks"
+                                ? "border-indigo-600 bg-indigo-50/80 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/30 dark:text-indigo-300 shadow-sm ring-1 ring-indigo-500 font-bold"
+                                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/30"
+                            }`}
+                          >
+                            <span className="text-sm flex items-center gap-2">📅 4-Week Duration</span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Standard 4-Week Template</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setInternshipDuration("2weeks")}
+                            className={`py-3 px-4 rounded-xl border text-center font-semibold transition-all flex flex-col items-center justify-center gap-1 ${
+                              internshipDuration === "2weeks"
+                                ? "border-indigo-600 bg-indigo-50/80 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/30 dark:text-indigo-300 shadow-sm ring-1 ring-indigo-500 font-bold"
+                                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/30"
+                            }`}
+                          >
+                            <span className="text-sm flex items-center gap-2">⚡ 2-Week Duration</span>
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">New 2-Week Template</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Mode Selector */}
@@ -546,7 +599,9 @@ export default function CertificateAdminPage() {
                       className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white outline-none w-full sm:w-48"
                     >
                       <option value="all">All Types</option>
-                      <option value="internship">Internship</option>
+                      <option value="internship">All Internships</option>
+                      <option value="internship_4week">4-Week Internship</option>
+                      <option value="internship_2week">2-Week Internship</option>
                       <option value="workshop">Workshop</option>
                     </select>
                     <input type="text" placeholder="Search by name, course, or ID..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white outline-none w-full sm:w-72" />

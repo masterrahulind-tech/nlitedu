@@ -379,7 +379,7 @@ async function sendCertificateEmail(
           <div class="content">
             <div class="greeting">Dear ${studentName},</div>
             <p class="message-text">
-              Great job! You have successfully completed all the requirements for your ${certificateType === "workshop" ? "workshop" : "training and internship program"}. In recognition of your dedication and performance, your official certificate has been issued.
+              Great job! You have successfully completed all the requirements for your ${certificateType === "workshop" ? "workshop" : (certificateType === "internship_2week" ? "2-week training and internship program" : "training and internship program")}. In recognition of your dedication and performance, your official certificate has been issued.
             </p>
             <div class="details-card">
               <div class="detail-row">
@@ -408,7 +408,7 @@ async function sendCertificateEmail(
           <div class="footer">
             <p>© ${new Date().getFullYear()} NLITedu. All rights reserved.</p>
             <p>This is an automated delivery. Please do not reply directly to this email.</p>
-            <p style="margin-top: 15px; font-size: 10px; color: #cbd5e1;">System designed by <a href="https://saveragraphics.com" target="_blank" style="color: #94a3b8; text-decoration: underline;">SAVERAGRAPHICS</a> A Sindhura Group Company.</p>
+            <p style="margin-top: 15px; font-size: 10px; color: #94a3b8;">Email sent by <a href="https://saveragraphics.com" target="_blank" rel="noopener noreferrer" style="color: #64748b; font-weight: 600; text-decoration: underline;">Savera Graphics</a> email system</p>
           </div>
         </div>
       </body>
@@ -437,7 +437,7 @@ async function sendCertificateEmail(
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { adminId, adminPass, startDate, endDate, courseFilter, mode, studentQuery, sendEmail, certificateType = "internship", customIssueDate } = body;
+    const { adminId, adminPass, startDate, endDate, courseFilter, mode, studentQuery, sendEmail, certificateType = "internship", internshipDuration = "4weeks", customIssueDate } = body;
 
     // 1. Authenticate
     const expectedId1 = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
@@ -567,8 +567,29 @@ export async function POST(req: Request) {
       }
     }
 
+    // Determine duration and template
+    const isTwoWeek =
+      internshipDuration === "2weeks" ||
+      internshipDuration === "2" ||
+      certificateType === "internship_2week" ||
+      certificateType === "2week";
+
+    const resolvedCertType =
+      certificateType === "workshop"
+        ? "workshop"
+        : (isTwoWeek ? "internship_2week" : "internship");
+
     // 3. Load template
-    const templateFileName = certificateType === "workshop" ? "certificate-workshop.png" : "certificate-template.png";
+    let templateFileName = "certificate-template.png";
+    if (certificateType === "workshop") {
+      templateFileName = "certificate-workshop.png";
+    } else if (isTwoWeek) {
+      templateFileName = fs.existsSync(path.join(process.cwd(), "public", "certificate-template-2week.png"))
+        ? "certificate-template-2week.png"
+        : "certificate-2week.png";
+    } else {
+      templateFileName = "certificate-template.png";
+    }
     const templatePath = path.join(process.cwd(), "public", templateFileName);
     if (!fs.existsSync(templatePath)) {
       return NextResponse.json(
@@ -604,7 +625,7 @@ export async function POST(req: Request) {
           startDate,
           endDate,
           certNumber,
-          certificateType,
+          resolvedCertType,
           customIssueDate
         );
 
@@ -624,6 +645,7 @@ export async function POST(req: Request) {
               pdf_url: cloudinaryUrl,
               issue_date: issueDate,
               issued_date: issueDate,
+              certificate_type: resolvedCertType,
             })
             .eq("certificate_number", certNumber)
             .select()
@@ -645,7 +667,7 @@ export async function POST(req: Request) {
               issue_date: issueDate,
               issued_date: issueDate,
               user_email: student.email || null,
-              certificate_type: certificateType,
+              certificate_type: resolvedCertType,
             })
             .select()
             .single();
@@ -662,7 +684,7 @@ export async function POST(req: Request) {
             student.course_title,
             certNumber,
             cloudinaryUrl,
-            certificateType
+            resolvedCertType
           );
         }
 
